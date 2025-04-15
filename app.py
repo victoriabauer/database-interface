@@ -8,7 +8,7 @@ DB_CONFIG = {
     'host': '127.0.0.1',
     'user': 'root',
     'password': '', # XAMPP default password is empty
-    'database': 'ArlingtonOrganicMarket'
+    'database': 'arlington_organic_market'
 }
 
 
@@ -47,7 +47,7 @@ def get_products():
 
 
 # Update Product
-@app.route('/products/<int:id', methods=['PUT'])
+@app.route('/products/<int:id>', methods=['PUT'])
 def update_product(id):
     data = request.json
     conn = get_db_connection()
