@@ -28,7 +28,7 @@ def add_product():
     data = request.json
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO products (name, price, quantity) VALUES (%s, %s, %s)",
+    cursor.execute("INSERT INTO item (name, price, quantity) VALUES (%s, %s, %s)",
                    (data['name'], data['price'], data['quantity']))
     conn.commit()
     conn.close()

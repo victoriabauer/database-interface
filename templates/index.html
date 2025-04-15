@@ -2,9 +2,63 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
 </head>
 <body>
+<h2>Product Management</h2>
 
+<h3>Add Product</h3>
+<input type="text" id="name" placeholder="Product Name">
+<input type="number" id="price" placeholder="Price">
+<input type="number" id="quantity" placeholder="Quantity">
+<button onclick="addProduct()">Add Product</button>
+
+<h3>Products List</h3>
+<ul id="productList"></ul>
+
+<h3>Add Vendor</h3>
+<input type="text" id="vname" placeholder="Vendor Name">
+<input type="text" id="street" placeholder="Street">
+<input type="text" id="city" placeholder="City">
+<input type="text" id="stateAb" placeholder="State">
+<input type="number" id="zipcode" placeholder="Zipcode">
+
+<h3></h3>
+<script>
+    function fetchProducts(){
+        fetch('/products')
+            .then(response => response.json())
+            .then(data => {
+                let productList = document.getElementById('productList);
+                productList.innerHTML = '';
+                data.forEach(product => {
+                    let li = document.createElement('li');
+                    li.innerHTML = ${product.name} - $${product.price} - Quantity: ${product.quantity}
+                        <button onclick="deleteProduct(${product.id})">Delete</button>;
+                    productList.appendChild(li);
+                });
+            });
+    }
+
+    function addProduct(){
+        let name = document.getElementById('name').value;
+        let price = document.getElementById('price').value;
+        let quantity = document.getElementById('quantity').value;
+
+        fetch('/products', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, price, quantity})
+        }).then(() => fetchProducts());
+    }
+
+    function deleteProduct(id){
+        fetch('/products/${id}', {method: 'DELETE'})
+            .then(() => fetchProducts());
+    }
+
+    fetchProducts();
+</script>
 </body>
 </html>
