@@ -28,8 +28,8 @@ def add_product():
     data = request.json
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO item (name, price, quantity) VALUES (%s, %s, %s)",
-                   (data['name'], data['price'], data['quantity']))
+    cursor.execute("INSERT INTO item (Iname, Sprice, Category) VALUES (%s, %s, %s)",
+                   (data['name'], data['price'], data['category']))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product added successfully'}), 201
@@ -69,6 +69,15 @@ def delete_product(id):
     conn.close()
     return jsonify({'message': 'Product deleted successfully'})
 
+def add_vendor():
+    data = request.json
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO vendor (Vname, Street, City, StateAb, Zipcode) VALUES (%s, %s, %s, %s, %d)",
+                   (data['vname'], data['street'], data['city'],data['stateAB'],data['zipcode']))
+    conn.commit()
+    conn.close()
+    return jsonify({'message': 'Vendor added successfully'}), 201
 
 
 if __name__ == '__main__':
