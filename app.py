@@ -8,7 +8,7 @@ DB_CONFIG = {
     'host': '127.0.0.1',
     'user': 'root',
     'password': '', # XAMPP default password is empty
-    'database': 'arlington_organic_market'
+    'database': 'arlingtonorganicmarket'
 }
 
 
@@ -28,8 +28,8 @@ def add_product():
     data = request.json
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO item (Iname, Sprice, Category) VALUES (%s, %s, %s)",
-                   (data['name'], data['price'], data['category']))
+    cursor.execute("INSERT INTO item (iId, Iname, Sprice, Category) VALUES (%s, %s, %s, %s)",
+                   (data['id'], data['name'], data['price'], data['category']))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product added successfully'}), 201

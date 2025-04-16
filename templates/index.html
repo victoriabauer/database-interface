@@ -9,6 +9,7 @@
 <h2>Product Management</h2>
 
 <h3>Add Product</h3>
+<input type="text" id="id" placeholder="Item ID">
 <input type="text" id="name" placeholder="Product Name">
 <input type="number" id="price" placeholder="Price">
 <input type="number" id="category" placeholder="Category">
@@ -43,14 +44,15 @@
     }
 
     function addProduct(){
+        let id = document.getElementById('id').value;
         let name = document.getElementById('name').value;
         let price = document.getElementById('price').value;
-        let quantity = document.getElementById('quantity').value;
+        let category = document.getElementById('category').value;
 
         fetch('/products', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({name, price, quantity})
+            body: JSON.stringify({id, name, price, category})
         }).then(() => fetchProducts());
     }
 
