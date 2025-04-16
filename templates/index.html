@@ -12,7 +12,7 @@
 <input type="text" id="id" placeholder="Item ID">
 <input type="text" id="name" placeholder="Product Name">
 <input type="number" id="price" placeholder="Price">
-<input type="number" id="category" placeholder="Category">
+<input type="text" id="category" placeholder="Category">
 <button onclick="addProduct()">Add Product</button>
 
 <h3>Products List</h3>
@@ -32,12 +32,12 @@
         fetch('/products')
             .then(response => response.json())
             .then(data => {
-                let productList = document.getElementById('productList);
+                let productList = document.getElementById('productList');
                 productList.innerHTML = '';
                 data.forEach(product => {
                     let li = document.createElement('li');
-                    li.innerHTML = ${product.name} - $${product.price} - Quantity: ${product.quantity}
-                        <button onclick="deleteProduct(${product.id})">Delete</button>;
+                    li.innerHTML = `${product.id} - ${product.name} - $${product.price} - Category: ${product.category}
+                        <button onclick="deleteProduct(${product.id})">Delete</button>`;
                     productList.appendChild(li);
                 });
             });

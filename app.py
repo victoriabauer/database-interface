@@ -32,6 +32,7 @@ def add_product():
                    (data['id'], data['name'], data['price'], data['category']))
     conn.commit()
     conn.close()
+
     return jsonify({'message': 'Product added successfully'}), 201
 
 
