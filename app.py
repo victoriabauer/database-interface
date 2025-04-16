@@ -40,7 +40,7 @@ def add_product():
 def get_products():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM products")
+    cursor.execute("SELECT Iname, Sprice, Scount FROM (item JOIN store_item ON item.iId=store_item.iId)")
     products = cursor.fetchall()
     conn.close()
     return jsonify(products)
@@ -68,6 +68,7 @@ def delete_product(id):
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product deleted successfully'})
+
 
 
 if __name__ == '__main__':
