@@ -2,18 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <h1>Welcome to Arlington Organic Market Database Management Portal!</h1>
-<h3>send help</h3>
 
-<nav>
-    <ul>
-        <li><a href="/vendors">Vendor Management</a></li>
-        <li><a href="/products">Product Management</a></li>
-        <!-- Add more as needed -->
-    </ul>
-</nav>
+<div class="flex">
+    <a class="container" href="/vendors">
+        <div>
+          <h2>Vendor Management</h2>
+        </div>
+    </a>
+
+    <a class="container" href="/products">
+        <div>
+            <h2>Product Management</h2>
+        </div>
+    </a>
+
+    <a class="container" href="#">
+        <div>
+            <h2>Top Customers</h2>
+        </div>
+    </a>
+</div>
 </body>
 </html>
