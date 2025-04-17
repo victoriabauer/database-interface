@@ -11,10 +11,8 @@ DB_CONFIG = {
     'database': 'arlingtonorganicmarket'
 }
 
-
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
-
 
 # Home Route
 @app.route('/')
@@ -37,11 +35,14 @@ def add_product():
     cursor = conn.cursor()
     cursor.execute("INSERT INTO item (iId, Iname, Sprice, Category) VALUES (%s, %s, %s, %s)",
                    (data['id'], data['name'], data['price'], data['category']))
+    cursor.execute("INSERT INTO store_item (sId, iId, Scount) VALUES (%s, %s, %s)",
+                   (1, data['id'], data['quantity']))
+    cursor.execute("INSERT INTO vendor_item (vId, iId) VALUES (%s, %s)",
+                   (data['vid'], data['id']))
     conn.commit()
     conn.close()
 
     return jsonify({'message': 'Product added successfully'}), 201
-
 
 # Read Products
 @app.route('/products', methods=['GET'])
@@ -52,7 +53,6 @@ def get_products():
     products = cursor.fetchall()
     conn.close()
     return jsonify(products)
-
 
 # Update Product
 @app.route('/products/<int:id>', methods=['PUT'])
@@ -65,7 +65,6 @@ def update_product(id):
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product updated successfully'})
-
 
 # Delete Product
 @app.route('/products/<int:id>', methods=['DELETE'])
@@ -87,7 +86,6 @@ def add_vendor():
     conn.commit()
     conn.close()
     return jsonify({'message': 'Vendor added successfully'}), 201
-
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -20,6 +20,8 @@
 <input type="text" id="name" placeholder="Product Name">
 <input type="number" id="price" placeholder="Price">
 <input type="text" id="category" placeholder="Category">
+<input type="number" id="quantity" placeholder="Quantity">
+<input type="number" id="vid" placeholder="Vendor ID">
 <button onclick="addProduct()">Add Product</button>
 
 <h3>Products List</h3>
@@ -48,11 +50,13 @@
 		let name = document.getElementById('name').value;
 		let price = parseFloat(document.getElementById('price').value);
 		let category = document.getElementById('category').value;
+		let quantity = parseInt(document.getElementById('quantity').value);
+		let vid = parseInt(document.getElementById('vid').value);
 
 		fetch('/products', {
 			method: 'POST',
 			headers: {'Content-Type': 'application/json'},
-			body: JSON.stringify({id, name, price, category})
+			body: JSON.stringify({id, name, price, category, quantity, vid})
 		})
 		.then(response => response.json())
 		.then(data => {
