@@ -2,66 +2,18 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Management</title>
+    <title>Home</title>
 </head>
 <body>
-<h2>Product Management</h2>
+<h1>Welcome to Arlington Organic Market Database Management Portal!</h1>
+<h3>send help</h3>
 
-<h3>Add Product</h3>
-<input type="number" id="id" placeholder="Item ID">
-<input type="text" id="name" placeholder="Product Name">
-<input type="number" id="price" placeholder="Price">
-<input type="text" id="category" placeholder="Category">
-<button onclick="addProduct()">Add Product</button>
-
-<h3>Products List</h3>
-<button onClick="fetchProducts()">View All Products</button>
-<ul id="productList"></ul>
-
-<h3></h3>
-<script>
-    function fetchProducts(){
-        fetch('/products')
-            .then(response => response.json())
-            .then(data => {
-                let productList = document.getElementById('productList');
-                productList.innerHTML = '';
-                data.forEach(product => {
-                    let li = document.createElement('li');
-                    li.innerHTML = `${product.name} - ${product.price} - Quantity: ${product.quantity}
-                        <button onclick="deleteProduct(${product.id})">Delete</button>`;
-                    productList.appendChild(li);
-                });
-            });
-    }
-
-    function addProduct(){
-        let id = parseInt(document.getElementById('id').value);
-        let name = document.getElementById('name').value;
-        let price = parseFloat(document.getElementById('price').value);
-        let category = document.getElementById('category').value;
-
-        fetch('/products', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({id, name, price, category})
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log(data);
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
-    }
-
-    function deleteProduct(id){
-        fetch('/products/${id}', {method: 'DELETE'})
-            .then(() => fetchProducts());
-    }
-
-    fetchProducts();
-</script>
+<nav>
+    <ul>
+        <li><a href="/vendors">Vendor Management</a></li>
+        <li><a href="/products">Product Management</a></li>
+        <!-- Add more as needed -->
+    </ul>
+</nav>
 </body>
 </html>

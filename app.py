@@ -25,6 +25,10 @@ def index():
 def vendor():
     return render_template('vendor.html')
 
+@app.route('/products')
+def product():
+    return render_template('product.html')
+
 # Create Product
 @app.route('/products', methods=['POST'])
 def add_product():
