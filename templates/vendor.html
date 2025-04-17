@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Management</title>
+</head>
+<body>
+<h2>Vendor Management</h2>
+
+<h3>Add Vendor</h3>
+<input type="number" id="vid" placeholder="Vendor ID">
+<input type="text" id="vname" placeholder="Vendor Name">
+<input type="text" id="street" placeholder="Street">
+<input type="text" id="city" placeholder="City">
+<input type="text" id="stateAB" placeholder="State">
+<input type="number" id="zipcode" placeholder="Zipcode">
+<button onclick="addVendor()">Add Vendor</button>
+
+<script>
+    function addVendor(){
+        let vid = parseInt(document.getElementById('vid').value);
+        let vname = document.getElementById('vname').value;
+        let street = document.getElementById('street').value;
+        let city = document.getElementById('city').value;
+        let stateAB = document.getElementById('stateAB').value;
+        let zipcode = parseInt(document.getElementById('zipcode').value);
+
+        fetch('/vendors', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({vid, vname, street, city, stateAB, zipcode})
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+</script>
+
+</body>
+</html>

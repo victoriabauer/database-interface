@@ -21,6 +21,9 @@ def get_db_connection():
 def index():
     return render_template('index.html')
 
+@app.route('/vendors')
+def vendor():
+    return render_template('vendor.html')
 
 # Create Product
 @app.route('/products', methods=['POST'])
@@ -70,12 +73,13 @@ def delete_product(id):
     conn.close()
     return jsonify({'message': 'Product deleted successfully'})
 
+@app.route('/vendors', methods=['POST'])
 def add_vendor():
     data = request.json
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO vendor (Vname, Street, City, StateAb, Zipcode) VALUES (%s, %s, %s, %s, %d)",
-                   (data['vname'], data['street'], data['city'],data['stateAB'],data['zipcode']))
+    cursor.execute("INSERT INTO vendor (vId, Vname, Street, City, StateAb, Zipcode) VALUES (%s, %s, %s, %s, %s, %s)",
+                   (data['vid'], data['vname'], data['street'], data['city'],data['stateAB'],data['zipcode']))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Vendor added successfully'}), 201
