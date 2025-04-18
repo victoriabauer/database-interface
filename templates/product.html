@@ -27,23 +27,25 @@
 
 <h3>Products List</h3>
 <button onClick="fetchProducts()">View All Products</button>
-<ul id="productList"></ul>
+<ul id="product-list"></ul>
 
 <h3></h3>
 <script>
 	function fetchProducts(){
-		fetch('/products')
+		const store_id = document.getElementById('store_id').value;
+
+		fetch(`/stores/${store_id}/products/view`)
 			.then(response => response.json())
-			.then(data => {
-				let productList = document.getElementById('productList');
-				productList.innerHTML = '';
-				data.forEach(product => {
-					let li = document.createElement('li');
-					li.innerHTML = `${product.name} - ${product.price} - Quantity: ${product.quantity}
-						<button onclick="deleteProduct(${product.id})">Delete</button>`;
-					productList.appendChild(li);
+			.then(products => {
+				const ul = document.getElementById('product-list');
+				ul.innerHTML = '';
+				products.forEach(p => {
+					const li = document.createElement('li');
+					li.textContent = `${p.name} - $${p.price} - Qty: ${p.quantity}`;
+					ul.appendChild(li);
 				});
-			});
+			})
+			.catch(error => console.error('Error fetching products:', error));
 	}
 
 	function addProduct(){

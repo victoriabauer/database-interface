@@ -24,7 +24,7 @@ def vendor():
     return render_template('vendor.html')
 
 @app.route('/stores/<int:store_id>/products')
-def store_products(store_id):
+def product_management(store_id):
     return render_template('product.html', store_id=store_id)
 
 @app.route('/stores')
@@ -50,14 +50,22 @@ def add_product():
     return jsonify({'message': 'Product added successfully'}), 201
 
 # Read Products
-@app.route('/products', methods=['GET'])
-def get_products():
+@app.route('/stores/<int:store_id>/products/view')
+def get_products(store_id):
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT Iname, Sprice, Scount FROM (item JOIN store_item ON item.iId=store_item.iId)")
+    cursor = conn.cursor()
+    cursor.execute("SELECT Iname, Sprice, Scount FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s",
+                   (store_id,))
+
     products = cursor.fetchall()
     conn.close()
-    return jsonify(products)
+
+    product_list = [
+        {'name': row[0], 'price': row[1], 'quantity': row[2]}
+        for row in products
+    ]
+
+    return jsonify(product_list)
 
 # Update Product
 @app.route('/products/<int:id>', methods=['PUT'])

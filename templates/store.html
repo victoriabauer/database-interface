@@ -17,7 +17,7 @@
 
 <ul>
 	{% for store in stores %}
-		<li><a href="{{ url_for('store_products', store_id=store.id) }}">{{ store.name }}</a></li>
+		<li><a href="{{ url_for('product_management', store_id=store.id) }}">{{ store.name }}</a></li>
 	{% endfor %}
 </ul>
 </body>
