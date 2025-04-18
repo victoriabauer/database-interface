@@ -23,9 +23,14 @@ def index():
 def vendor():
     return render_template('vendor.html')
 
-@app.route('/products')
-def product():
-    return render_template('product.html')
+@app.route('/stores/<int:store_id>/products')
+def store_products(store_id):
+    return render_template('product.html', store_id=store_id)
+
+@app.route('/stores')
+def show_stores():
+    stores = get_all_stores()
+    return render_template('store.html', stores=stores)
 
 # Create Product
 @app.route('/products', methods=['POST'])
@@ -36,7 +41,7 @@ def add_product():
     cursor.execute("INSERT INTO item (iId, Iname, Sprice, Category) VALUES (%s, %s, %s, %s)",
                    (data['id'], data['name'], data['price'], data['category']))
     cursor.execute("INSERT INTO store_item (sId, iId, Scount) VALUES (%s, %s, %s)",
-                   (1, data['id'], data['quantity']))
+                   (data['sid'], data['id'], data['quantity']))
     cursor.execute("INSERT INTO vendor_item (vId, iId) VALUES (%s, %s)",
                    (data['vid'], data['id']))
     conn.commit()
@@ -86,6 +91,18 @@ def add_vendor():
     conn.commit()
     conn.close()
     return jsonify({'message': 'Vendor added successfully'}), 201
+
+def get_all_stores():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT Sid, Sname FROM store")
+    rows = cursor.fetchall()
+
+    stores = [{'id': row[0], 'name': row[1]} for row in rows]
+
+    conn.close()
+    return stores
 
 if __name__ == '__main__':
     app.run(debug=True)

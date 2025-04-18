@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Store Management</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h2>Stores</h2>
+
+<nav>
+	<ul>
+		<li><a href="/">Homepage</a></li>
+	</ul>
+</nav>
+
+<ul>
+	{% for store in stores %}
+		<li><a href="{{ url_for('store_products', store_id=store.id) }}">{{ store.name }}</a></li>
+	{% endfor %}
+</ul>
+</body>
+</html>
