@@ -70,13 +70,6 @@
 			console.error('Error:', error);
 		});
 	}
-
-	function deleteProduct(id){
-		fetch('/products/${id}', {method: 'DELETE'})
-			.then(() => fetchProducts());
-	}
-
-	fetchProducts();
 </script>
 </body>
 </html>
