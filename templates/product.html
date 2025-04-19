@@ -29,6 +29,8 @@
 <button onClick="fetchProducts()">View All Products</button>
 <ul id="product-list"></ul>
 
+
+
 <h3></h3>
 <script>
 	function fetchProducts(){
@@ -41,7 +43,22 @@
 				ul.innerHTML = '';
 				products.forEach(p => {
 					const li = document.createElement('li');
-					li.textContent = `${p.name} - $${p.price} - Qty: ${p.quantity}`;
+
+					// Product info
+					const info = document.createElement('span');
+					info.textContent = `${p.name} - $${p.price} - Qty: ${p.quantity}`;
+
+					// Delete button
+					const delBtn = document.createElement('button');
+					delBtn.textContent = 'Delete';
+					delBtn.style.marginLeft = '1em';
+					delBtn.onclick = () => {
+						// Placeholder for your delete_product function
+						deleteProduct(p.id); // You'd define this elsewhere
+					};
+
+					li.appendChild(info);
+					li.appendChild(delBtn);
 					ul.appendChild(li);
 				});
 			})
@@ -69,6 +86,23 @@
 		.catch(error => {
 			console.error('Error:', error);
 		});
+	}
+
+	function deleteProduct(id){
+		fetch(`/products/${id}`, {
+			method: 'DELETE',
+			headers: {'Content-Type': 'application/json'},
+			//body: JSON.stringify({id, name, price, category, quantity, vid, sid})
+		})
+		.then(response => response.json())
+		.then(data => {
+			console.log(data);
+			fetchProducts();
+		})
+		.catch(error => {
+			console.error('Error deleting product:', error);
+		});
+
 	}
 </script>
 </body>

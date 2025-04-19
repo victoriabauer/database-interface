@@ -8,7 +8,8 @@ DB_CONFIG = {
     'host': '127.0.0.1',
     'user': 'root',
     'password': '', # XAMPP default password is empty
-    'database': 'arlingtonorganicmarket'
+    'database': 'arlingtonorganicmarket',
+    'port': 3306
 }
 
 def get_db_connection():
@@ -54,14 +55,14 @@ def add_product():
 def get_products(store_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT Iname, Sprice, Scount FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s",
+    cursor.execute("SELECT item.iId, Iname, Sprice, Scount FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s",
                    (store_id,))
 
     products = cursor.fetchall()
     conn.close()
 
     product_list = [
-        {'name': row[0], 'price': row[1], 'quantity': row[2]}
+        {'id':row[0],'name': row[1], 'price': row[2], 'quantity': row[3]}
         for row in products
     ]
 
@@ -84,7 +85,13 @@ def update_product(id):
 def delete_product(id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM products WHERE id=%s", (id,))
+    cursor.execute("DELETE FROM vendor_item WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM order_item WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM store_item WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM oldprice WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM item WHERE iId=%s", (id,))
+    #Looks for the vendor, Deletes it only if no rows exist in vendor_item that reference its vId
+    cursor.execute("DELETE FROM vendor WHERE vId=%s AND NOT EXISTS (SELECT 1 FROM vendor_item WHERE vendor_item.vId = vendor.vId)", (id,))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product deleted successfully'})
