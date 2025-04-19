@@ -29,6 +29,13 @@
 <button onClick="fetchProducts()">View All Products</button>
 <ul id="product-list"></ul>
 
+<h3>Update Product</h3>
+<input type="number" id="update_id" placeholder="Item ID to Update">
+<input type="text" id="update_name" placeholder="New Product Name">
+<input type="number" id="update_price" placeholder="New Price">
+<input type="text" id="update_category" placeholder="New Category">
+<button onclick="updateProduct()">Update Product</button>
+
 <h3></h3>
 <script>
 	function fetchProducts(){
@@ -41,7 +48,9 @@
 				ul.innerHTML = '';
 				products.forEach(p => {
 					const li = document.createElement('li');
-					li.textContent = `${p.name} - $${p.price} - Qty: ${p.quantity}`;
+					li.innerHTML = `<strong>${p.name}</strong> - $${p.price} - Qty: ${p.quantity}`;
+					li.style.cursor = "pointer";
+					li.onclick = () => prefillUpdateForm(p.name, p.price, p.quantity, p.id, p.category);
 					ul.appendChild(li);
 				});
 			})
@@ -69,6 +78,35 @@
 		.catch(error => {
 			console.error('Error:', error);
 		});
+	}
+
+	function updateProduct(){
+		let id = parseInt(document.getElementById('update_id').value);
+		let name = document.getElementById('update_name').value;
+		let price = parseFloat(document.getElementById('update_price').value);
+		let category = document.getElementById('update_category').value;
+		let store_id = parseInt(document.getElementById('store_id').value);
+
+		fetch(`/stores/${store_id}/products/view/${id}`,{
+			method: 'PUT',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({name, price, category})
+		})
+		.then(response => response.json())
+		.then(data => {
+			alert(data.message);
+			fetchProducts();
+		})
+		.catch(error => {
+			console.error('Error updating product:', error);
+		});
+	}
+
+	function prefillUpdateForm(name, price, quantity, id, category){
+		document.getElementById('update_id').value = id;
+		document.getElementById('update_name').value = name;
+		document.getElementById('update_price').value = price;
+		document.getElementById('update_category').value = category;
 	}
 </script>
 </body>

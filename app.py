@@ -51,43 +51,52 @@ def add_product():
 
 # Read Products
 @app.route('/stores/<int:store_id>/products/view')
-def get_products(store_id):
+def get_all_products(store_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT Iname, Sprice, Scount FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s",
+    cursor.execute("SELECT item.iId, Iname, Sprice, Scount, Category FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s",
                    (store_id,))
 
     products = cursor.fetchall()
     conn.close()
 
     product_list = [
-        {'name': row[0], 'price': row[1], 'quantity': row[2]}
+        {'id': row[0], 'name': row[1], 'price': row[2], 'quantity': row[3], 'category': row[4]}
         for row in products
     ]
 
     return jsonify(product_list)
 
+@app.route('/stores/<int:store_id>/products/view/<int:id>')
+def get_product(store_id, id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT Iname, Sprice, Scount, Category FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s AND item.iId = %s",
+                   (store_id, id,))
+
+    product = cursor.fetchall()
+    conn.close()
+
+    return jsonify(product)
+
 # Update Product
-@app.route('/products/<int:id>', methods=['PUT'])
-def update_product(id):
+@app.route('/stores/<int:store_id>/products/view/<int:id>', methods=['PUT'])
+def update_product(store_id, id):
     data = request.json
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("UPDATE products SET name=%s, price=%s, quantity=%s WHERE id=%s",
-                   (data['name'], data['price'], data['quantity'], id))
+
+    cursor.execute("SELECT * FROM store_item WHERE sId = %s AND iId = %s", (store_id, id))
+    result = cursor.fetchone()
+    if not result:
+        conn.close()
+        return jsonify({'error': 'This product does not belong to the selected store'}), 403
+
+    cursor.execute("UPDATE item SET Iname=%s, Sprice=%s, Category=%s WHERE iId=%s",
+                   (data['name'], data['price'], data['category'], id))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product updated successfully'})
-
-# Delete Product
-@app.route('/products/<int:id>', methods=['DELETE'])
-def delete_product(id):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM products WHERE id=%s", (id,))
-    conn.commit()
-    conn.close()
-    return jsonify({'message': 'Product deleted successfully'})
 
 @app.route('/vendors', methods=['POST'])
 def add_vendor():
