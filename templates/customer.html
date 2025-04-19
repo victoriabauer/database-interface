@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Customers</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h2>Top Customers</h2>
+
+<nav>
+    <ul>
+        <li><a href="/">Homepage</a></li>
+    </ul>
+</nav>
+
+<h3>Filter Customer</h3>
+<input type="number" id="min" placeholder="Min loyalty score">
+<input type="number" id="max" placeholder="Max loyalty score">
+<button onclick="filterCustomers()">Apply</button>
+
+<h3>Customers List</h3>
+<ul id="customer-list"></ul>
+
+<script>
+    function filterCustomers(){
+        const min = parseFloat(document.getElementById('min').value);
+        const max = parseFloat(document.getElementById('max').value);
+
+
+        fetch('/customers', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({min:min,max:max})
+        })
+        .then(response => response.json())
+        .then(data => {
+            const ul = document.getElementById('customer-list');
+            ul.innerHTML = '';
+            data.forEach(customer => {
+                const li = document.createElement('li');
+                li.textContent = `${customer.name} - Loyalty Score: ${customer.loyaltyscore}`;
+                ul.appendChild(li);
+            });
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+</script>
+
+</body>
+</html>
