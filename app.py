@@ -32,6 +32,10 @@ def show_stores():
     stores = get_all_stores()
     return render_template('store.html', stores=stores)
 
+@app.route('/summary')
+def sales_summary():
+    return render_template('summary.html')
+
 # Create Product
 @app.route('/products', methods=['POST'])
 def add_product():
@@ -120,6 +124,47 @@ def get_all_stores():
 
     conn.close()
     return stores
+
+@app.route('/summary/top-revenue')
+def top_revenue_items():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT Iname, TotalRevenue
+        FROM ItemSalesSummary
+        ORDER BY TotalRevenue DESC
+        LIMIT 3
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+
+    items = [{'name': row[0], 'revenue': row[1]} for row in rows]
+    return jsonify(items)
+
+@app.route('/summary/high-volume')
+def high_volume_items():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT Iname, TotalQuantitySold
+        FROM ItemSalesSummary
+        WHERE TotalQuantitySold > 50
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+
+    items = [{'name': row[0], 'quantity': row[1]} for row in rows]
+    return jsonify(items)
+
+@app.route('/summary/total-revenue')
+def total_revenue():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""SELECT SUM(TotalRevenue) FROM ItemSalesSummary""")
+    total = cursor.fetchone()[0]
+    conn.close()
+
+    return jsonify({'total_revenue': total})
 
 if __name__ == '__main__':
     app.run(debug=True)
