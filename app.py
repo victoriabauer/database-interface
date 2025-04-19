@@ -36,6 +36,10 @@ def show_stores():
 def sales_summary():
     return render_template('summary.html')
 
+@app.route('/customers')
+def customer():
+    return render_template('customer.html')
+
 # Create Product
 @app.route('/products', methods=['POST'])
 def add_product():
@@ -171,6 +175,31 @@ def total_revenue():
     conn.close()
 
     return jsonify({'total_revenue': total})
+
+@app.route('/customers', methods=['POST'])
+def filter_customers():
+    mn = request.json.get("min")
+    mx = request.json.get("max")
+    if mn not in (None, ""):
+        mn = int(mn)
+    else:
+        mn = None
+    if mx not in (None, ""):
+        mx = int(mx)
+    else:
+        mx = None
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    if mn is not None and mx is not None:
+        cursor.execute("SELECT Cname, LoyaltyScore FROM toployalcustomers WHERE LoyaltyScore BETWEEN %s and %s",(mn,mx))
+    else:
+        cursor.execute("SELECT Cname, LoyaltyScore FROM toployalcustomers")
+
+    rows = cursor.fetchall()
+    customers = [{'name': row[0], 'loyaltyscore': row[1]} for row in rows]
+    conn.close()
+    return jsonify(customers)
 
 if __name__ == '__main__':
     app.run(debug=True)
