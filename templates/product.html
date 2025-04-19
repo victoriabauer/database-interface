@@ -7,7 +7,8 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<h2>Product Management</h2>
+<div class="content">
+<h1>Product Management</h1>
 
 <nav>
 	<ul>
@@ -34,9 +35,17 @@
 <input type="text" id="update_name" placeholder="New Product Name">
 <input type="number" id="update_price" placeholder="New Price">
 <input type="text" id="update_category" placeholder="New Category">
-<button onclick="updateProduct()">Update Product</button>
-
-<h3></h3>
+<button onclick="updateProduct()">Update Product</button>\
+</div>
+<footer>
+	<p>
+		This website serves as an interface for the Arlington Organic Market database created in SQL.
+		<br>
+		CSE 3330 Database Systems and File Structures
+		<br>
+		Website and database created by Emma Slonaker and Victoria Bauer.
+	</p>
+</footer>
 <script>
 	function fetchProducts(){
 		const store_id = document.getElementById('store_id').value;
@@ -51,6 +60,16 @@
 					li.innerHTML = `<strong>${p.name}</strong> - $${p.price} - Qty: ${p.quantity}`;
 					li.style.cursor = "pointer";
 					li.onclick = () => prefillUpdateForm(p.name, p.price, p.quantity, p.id, p.category);
+
+					const delBtn = document.createElement('button');
+					delBtn.textContent = 'Delete';
+					delBtn.style.marginLeft = '1em';
+					delBtn.onclick = () => {
+						const store_id = document.getElementById('store_id').value;
+						deleteProduct(store_id, p.id);
+					};
+
+					li.appendChild(delBtn);
 					ul.appendChild(li);
 				});
 			})
@@ -107,6 +126,21 @@
 		document.getElementById('update_name').value = name;
 		document.getElementById('update_price').value = price;
 		document.getElementById('update_category').value = category;
+	}
+
+	function deleteProduct(store_id, id){
+		fetch(`/stores/${store_id}/products/${id}`, {
+			method: 'DELETE',
+			headers: {'Content-Type': 'application/json'},
+		})
+		.then(response => response.json())
+		.then(data => {
+			console.log(data);
+			fetchProducts();
+		})
+		.catch(error => {
+			console.error('Error deleting product:', error);
+		});
 	}
 </script>
 </body>

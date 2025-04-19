@@ -71,18 +71,6 @@ def get_all_products(store_id):
 
     return jsonify(product_list)
 
-@app.route('/stores/<int:store_id>/products/view/<int:id>')
-def get_product(store_id, id):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT Iname, Sprice, Scount, Category FROM item JOIN store_item ON item.iId = store_item.iId WHERE sId = %s AND item.iId = %s",
-                   (store_id, id,))
-
-    product = cursor.fetchall()
-    conn.close()
-
-    return jsonify(product)
-
 # Update Product
 @app.route('/stores/<int:store_id>/products/view/<int:id>', methods=['PUT'])
 def update_product(store_id, id):
@@ -102,6 +90,22 @@ def update_product(store_id, id):
     conn.close()
     return jsonify({'message': 'Product updated successfully'})
 
+@app.route('/stores/<int:store_id>/products/<int:id>', methods=['DELETE'])
+def delete_product(store_id, id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM vendor_item WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM order_item WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM store_item WHERE iId=%s AND sId=%s", (id, store_id,))
+    cursor.execute("DELETE FROM oldprice WHERE iId=%s", (id,))
+    cursor.execute("DELETE FROM item WHERE iId=%s", (id,))
+    #Looks for the vendor, Deletes it only if no rows exist in vendor_item that reference its vId
+    cursor.execute("DELETE FROM vendor WHERE vId=%s AND NOT EXISTS (SELECT 1 FROM vendor_item WHERE vendor_item.vId = vendor.vId)", (id,))
+    conn.commit()
+    conn.close()
+    return jsonify({'message': 'Product deleted successfully'})
+
 @app.route('/vendors', methods=['POST'])
 def add_vendor():
     data = request.json
@@ -109,6 +113,8 @@ def add_vendor():
     cursor = conn.cursor()
     cursor.execute("INSERT INTO vendor (vId, Vname, Street, City, StateAb, Zipcode) VALUES (%s, %s, %s, %s, %s, %s)",
                    (data['vid'], data['vname'], data['street'], data['city'],data['stateAB'],data['zipcode']))
+    cursor.execute("INSERT INTO vendor_store (vId, sId) VALUES (%s, %s)",
+                   (data['vid'], data['sid']))
     conn.commit()
     conn.close()
     return jsonify({'message': 'Vendor added successfully'}), 201
