@@ -23,6 +23,7 @@
 <input type="text" id="city" placeholder="City">
 <input type="text" id="stateAB" placeholder="State">
 <input type="number" id="zipcode" placeholder="Zipcode">
+<input type="number" id="sid" placeholder="Store ID">
 <button onclick="addVendor()">Add Vendor</button>
 </div>
     <footer>
@@ -42,11 +43,12 @@
         let city = document.getElementById('city').value;
         let stateAB = document.getElementById('stateAB').value;
         let zipcode = parseInt(document.getElementById('zipcode').value);
+        let sid = parseInt(document.getElementById('sid').value);
 
         fetch('/vendors', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({vid, vname, street, city, stateAB, zipcode})
+            body: JSON.stringify({vid, vname, street, city, stateAB, zipcode, sid})
         })
         .then(response => response.json())
         .then(data => {
