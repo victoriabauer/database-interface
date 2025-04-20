@@ -105,7 +105,10 @@ def delete_product(store_id, id):
     cursor.execute("DELETE FROM oldprice WHERE iId=%s", (id,))
     cursor.execute("DELETE FROM item WHERE iId=%s", (id,))
     #Looks for the vendor, Deletes it only if no rows exist in vendor_item that reference its vId
-    cursor.execute("DELETE FROM vendor WHERE vId=%s AND NOT EXISTS (SELECT 1 FROM vendor_item WHERE vendor_item.vId = vendor.vId)", (id,))
+    cursor.execute("DELETE v,vs "
+                   "FROM vendor v "
+                   "JOIN vendor_store vs ON v.vId = vs.vId "
+                   "WHERE NOT EXISTS (SELECT 1 FROM vendor_item vi WHERE vi.vId = v.vId)")
     conn.commit()
     conn.close()
     return jsonify({'message': 'Product deleted successfully'})
