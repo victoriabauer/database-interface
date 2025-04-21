@@ -1,3 +1,7 @@
+#Emma Slonaker 1002082749
+#Victoria Bauer 1001836049
+
+
 from flask import Flask, request, jsonify, render_template
 import mysql.connector
 
@@ -104,7 +108,6 @@ def delete_product(store_id, id):
     cursor.execute("DELETE FROM store_item WHERE iId=%s AND sId=%s", (id, store_id,))
     cursor.execute("DELETE FROM oldprice WHERE iId=%s", (id,))
     cursor.execute("DELETE FROM item WHERE iId=%s", (id,))
-    #Looks for the vendor, Deletes it only if no rows exist in vendor_item that reference its vId
     cursor.execute("DELETE v,vs "
                    "FROM vendor v "
                    "JOIN vendor_store vs ON v.vId = vs.vId "
